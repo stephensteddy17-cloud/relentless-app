@@ -12,26 +12,53 @@ const KEYS = {
   ONBOARDING_COMPLETE: 'onboarding_complete',
 };
 
+// Web-compatible storage wrapper
+const storage = {
+  async setItem(key: string, value: string): Promise<void> {
+    if (Platform.OS === 'web') {
+      localStorage.setItem(key, value);
+    } else {
+      await AsyncStorage.setItem(key, value);
+    }
+  },
+  
+  async getItem(key: string): Promise<string | null> {
+    if (Platform.OS === 'web') {
+      return localStorage.getItem(key);
+    } else {
+      return await AsyncStorage.getItem(key);
+    }
+  },
+  
+  async removeItem(key: string): Promise<void> {
+    if (Platform.OS === 'web') {
+      localStorage.removeItem(key);
+    } else {
+      await AsyncStorage.removeItem(key);
+    }
+  },
+};
+
 export const StorageService = {
   async saveChallenge(challenge: Challenge): Promise<void> {
-    await AsyncStorage.setItem(KEYS.CURRENT_CHALLENGE, JSON.stringify(challenge));
+    await storage.setItem(KEYS.CURRENT_CHALLENGE, JSON.stringify(challenge));
   },
 
   async getChallenge(): Promise<Challenge | null> {
-    const data = await AsyncStorage.getItem(KEYS.CURRENT_CHALLENGE);
+    const data = await storage.getItem(KEYS.CURRENT_CHALLENGE);
     return data ? JSON.parse(data) : null;
   },
 
   async clearChallenge(): Promise<void> {
-    await AsyncStorage.removeItem(KEYS.CURRENT_CHALLENGE);
+    await storage.removeItem(KEYS.CURRENT_CHALLENGE);
   },
 
   async saveHistory(history: ChallengeHistory[]): Promise<void> {
-    await AsyncStorage.setItem(KEYS.CHALLENGE_HISTORY, JSON.stringify(history));
+    await storage.setItem(KEYS.CHALLENGE_HISTORY, JSON.stringify(history));
   },
 
   async getHistory(): Promise<ChallengeHistory[]> {
-    const data = await AsyncStorage.getItem(KEYS.CHALLENGE_HISTORY);
+    const data = await storage.getItem(KEYS.CHALLENGE_HISTORY);
     return data ? JSON.parse(data) : [];
   },
 
@@ -42,11 +69,11 @@ export const StorageService = {
   },
 
   async saveSettings(settings: AppSettings): Promise<void> {
-    await AsyncStorage.setItem(KEYS.APP_SETTINGS, JSON.stringify(settings));
+    await storage.setItem(KEYS.APP_SETTINGS, JSON.stringify(settings));
   },
 
   async getSettings(): Promise<AppSettings> {
-    const data = await AsyncStorage.getItem(KEYS.APP_SETTINGS);
+    const data = await storage.getItem(KEYS.APP_SETTINGS);
     return data ? JSON.parse(data) : {
       notificationEnabled: true,
       notificationTime: '07:00',
@@ -78,11 +105,11 @@ export const StorageService = {
   },
 
   async savePhotos(photos: { date: string; uri: string }[]): Promise<void> {
-    await AsyncStorage.setItem(KEYS.PHOTOS, JSON.stringify(photos));
+    await storage.setItem(KEYS.PHOTOS, JSON.stringify(photos));
   },
 
   async getPhotos(): Promise<{ date: string; uri: string }[]> {
-    const data = await AsyncStorage.getItem(KEYS.PHOTOS);
+    const data = await storage.getItem(KEYS.PHOTOS);
     return data ? JSON.parse(data) : [];
   },
 
@@ -93,11 +120,11 @@ export const StorageService = {
   },
 
   async setOnboardingComplete(complete: boolean): Promise<void> {
-    await AsyncStorage.setItem(KEYS.ONBOARDING_COMPLETE, JSON.stringify(complete));
+    await storage.setItem(KEYS.ONBOARDING_COMPLETE, JSON.stringify(complete));
   },
 
   async isOnboardingComplete(): Promise<boolean> {
-    const data = await AsyncStorage.getItem(KEYS.ONBOARDING_COMPLETE);
+    const data = await storage.getItem(KEYS.ONBOARDING_COMPLETE);
     return data ? JSON.parse(data) : false;
   },
 };
