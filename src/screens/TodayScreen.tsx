@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, ScrollView, Image } from 'react-native';
+import { View, StyleSheet, ScrollView, Image, Platform } from 'react-native';
 import { Text, Card, Checkbox, Button, useTheme, Snackbar, Dialog, Portal } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
@@ -25,22 +25,36 @@ export const TodayScreen: React.FC = () => {
   const todayProgress = challenge?.days.find(d => d.date === today);
 
   const handleToggle = async (taskId: string) => {
-    const result = await toggleTask(taskId);
-    if (result.dayCompleted) {
-      setSnackbar({ visible: true, message: '🎉 Day completed! Keep crushing it!' });
+    try {
+      const result = await toggleTask(taskId);
+      if (result.dayCompleted) {
+        setSnackbar({ visible: true, message: '🎉 Day completed! Keep crushing it!' });
+      }
+    } catch (error) {
+      console.error('Toggle error:', error);
     }
   };
 
   const handlePhoto = async () => {
-    const result = await ImagePicker.launchCameraAsync({
-      mediaTypes: ['images'],
-      quality: 0.8,
-      allowsEditing: true,
-      aspect: [3, 4],
-    });
-    if (!result.canceled && result.assets[0]) {
-      await addPhoto(result.assets[0].uri);
-      setSnackbar({ visible: true, message: 'Photo saved!' });
+    if (Platform.OS === 'web') {
+      setSnackbar({ visible: true, message: 'Camera not available on web. Use the mobile app!' });
+      return;
+    }
+    
+    try {
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ['images'],
+        quality: 0.8,
+        allowsEditing: true,
+        aspect: [3, 4],
+      });
+      if (!result.canceled && result.assets[0]) {
+        await addPhoto(result.assets[0].uri);
+        setSnackbar({ visible: true, message: 'Photo saved!' });
+      }
+    } catch (error) {
+      console.error('Photo error:', error);
+      setSnackbar({ visible: true, message: 'Failed to take photo' });
     }
   };
 
@@ -114,7 +128,10 @@ export const TodayScreen: React.FC = () => {
         {todayProgress?.tasks.map(task => (
           <Card key={task.id} style={styles.taskCard} onPress={() => handleToggle(task.id)}>
             <Card.Content style={styles.taskContent}>
-              <Checkbox status={task.completed ? 'checked' : 'unchecked'} onPress={() => handleToggle(task.id)} />
+              <Checkbox 
+                status={task.completed ? 'checked' : 'unchecked'} 
+                onPress={() => handleToggle(task.id)} 
+              />
               <View style={styles.taskText}>
                 <Text variant="bodyLarge" style={[task.completed && styles.completedText]}>{task.title}</Text>
                 {task.description && <Text variant="bodySmall" style={{ color: '#666' }}>{task.description}</Text>}
@@ -123,9 +140,11 @@ export const TodayScreen: React.FC = () => {
           </Card>
         ))}
 
-        <Button mode="outlined" icon="camera" onPress={handlePhoto} style={styles.photoButton}>
-          Take Progress Photo
-        </Button>
+        {Platform.OS !== 'web' && (
+          <Button mode="outlined" icon="camera" onPress={handlePhoto} style={styles.photoButton}>
+            Take Progress Photo
+          </Button>
+        )}
 
         {todayProgress?.photoUri && (
           <Image source={{ uri: todayProgress.photoUri }} style={styles.photoPreview} />
