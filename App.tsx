@@ -1,4 +1,9 @@
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', () => {}, { capture: true });
+}
+
 import React from 'react';
+// ... rest of importsimport React from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
 import { PaperProvider, MD3LightTheme } from 'react-native-paper';
